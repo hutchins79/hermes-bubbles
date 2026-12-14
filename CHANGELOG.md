@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.2.1 — 2026-12-14
+
+- Fix compatibility with Hermes Desktop v1.0+ (Portal redesigned shell):
+  - Restore sent bubble colors and tails (re-assert `--dt-user-bubble` inside the transcript and reclaim `.composer-human-message` fill outside HUD mode).
+  - Fix double-shrunk sent bubble max-width inside Portal's right-aligned bubble wrapper.
+  - Keep Portal's left-of-bubble hover time/restore bar out of the bubble and reactions (Classic shell keeps the below-bubble placement).
+  - Preserve right padding for Portal's corner Prompt Pin button when shown.
+  - Set `--portal-skin-window` and `--portal-font-body` (still honoring user-chosen chat fonts), improve inline-code/code-card contrast inside received bubbles, and prevent detached sent tails on touch rows.
+
 ## 1.2.0 — 2026-10-06
 
 - New themes: **Grape**, **Sunset**, **Midnight**, **Bubblegum**, **Mint** and **Peach**.

@@ -10,7 +10,7 @@
 import { THEMES_AREA } from '@hermes/plugin-sdk'
 
 const ID = 'hermes-bubbles'
-const VERSION = '1.2.0'
+const VERSION = '1.2.1'
 
 // System UI stack: SF Pro on macOS, Segoe UI Variable / Segoe UI on Windows.
 // Nothing is bundled or downloaded (SF Pro can't be redistributed).
@@ -82,6 +82,7 @@ function bubbleCSS({ meLight, meDark, meFgLight, meFgDark }) {
   --bubbles-me-fg: ${meFgLight};
   --bubbles-them: ${THEM_LIGHT};
   --bubbles-radius: 1.125rem;
+  --portal-skin-window: ${LIGHT_BASE.sidebarBackground};
   /* Keeps Settings -> Appearance -> Message Bubble transparency working. */
   --dt-user-bubble: color-mix(in srgb, var(--bubbles-me) var(--user-bubble-keep, 100%), transparent) !important;
 }
@@ -89,6 +90,16 @@ function bubbleCSS({ meLight, meDark, meFgLight, meFgDark }) {
   --bubbles-me: ${meDark};
   --bubbles-me-fg: ${meFgDark};
   --bubbles-them: ${THEM_DARK};
+  --portal-skin-window: ${DARK_BASE.sidebarBackground};
+}
+/* Portal shell (v1.0+): redesign.css resets --dt-user-bubble on the transcript
+   container and puts Mona Sans ahead of --dt-font-sans. Re-assert both here
+   while still honoring any font the user explicitly chose (--dt-font-chosen). */
+:root[data-shell='portal'] {
+  --portal-font-body: var(--dt-font-chosen, var(--dt-font-sans));
+}
+:root[data-shell='portal'] :is([data-slot='aui_thread-content'], [data-room-transcript]) {
+  --dt-user-bubble: color-mix(in srgb, var(--bubbles-me) var(--user-bubble-keep, 100%), transparent) !important;
 }
 
 /* ── Sent: right-aligned colored bubble that hugs its text ── */
@@ -102,6 +113,24 @@ function bubbleCSS({ meLight, meDark, meFgLight, meFgDark }) {
   box-shadow: none !important;
   background-image: none !important;
   color: var(--bubbles-me-fg) !important;
+}
+/* Portal shell paints .composer-human-message directly with --portal-conversation-fill,
+   bypassing --dt-user-bubble. Reclaim the fill outside HUD mode (where Hermes fades
+   the bubble via --hud-bubble-fill). */
+.composer-human-message:not([data-hud-shell] *) {
+  background-color: var(--dt-user-bubble) !important;
+}
+/* Portal shell already right-aligns and caps [data-slot='aui_user-bubble-actions'];
+   cap that wrapper once instead of shrinking .composer-human-message a second time. */
+:root[data-shell='portal'] [data-slot='aui_user-bubble-actions'] {
+  max-width: min(78%, 42rem) !important;
+}
+:root[data-shell='portal'] [data-slot='aui_user-bubble-actions'] .composer-human-message {
+  max-width: 100% !important;
+}
+/* Keep clearance for Portal's corner Prompt Pin button when shown. */
+:root[data-shell='portal'] .composer-human-message:has(~ [data-slot='aui_user-prompt-pin']) {
+  padding-inline-end: 2rem !important;
 }
 .composer-human-message :where(p, span, li, a, strong, em, b, i, div, code, pre, blockquote, h1, h2, h3, h4) {
   color: inherit !important;
@@ -132,10 +161,11 @@ function bubbleCSS({ meLight, meDark, meFgLight, meFgDark }) {
   caret-color: var(--bubbles-me-fg);
 }
 
-/* Sent: Hermes overlays the time/restore cluster on the bubble's last line.
-   Hugging the text removes the room it reserves, so show it below the bubble
-   instead (like "Delivered" in Messages). */
-[data-slot='aui_user-bubble-actions'] .pointer-events-none.absolute.right-2.bottom-2 {
+/* Sent (Classic shell): Hermes overlays the time/restore cluster on the
+   bubble's last line. Hugging the text removes the room it reserves, so show
+   it below the bubble instead (like "Delivered" in Messages). Portal shell
+   already places [data-slot='aui_user-bubble-tail'] to the left of the bubble. */
+:root:not([data-shell='portal']) [data-slot='aui_user-bubble-actions'] :is([data-slot='aui_user-bubble-tail'], .pointer-events-none.absolute.right-2.bottom-2) {
   bottom: -1.375rem !important;
   right: 0.25rem !important;
   background: transparent !important;
@@ -156,9 +186,16 @@ function bubbleCSS({ meLight, meDark, meFgLight, meFgDark }) {
   max-width: 100% !important;
 }
 
+/* Inline code inside received bubbles: keep visible contrast over the grey fill
+   (Portal's --portal-conversation-fill is too faint on #E9E9EB / #26252A). */
+[data-slot='aui_assistant-message-content'] .aui-md.prose :not(pre) > code {
+  background: color-mix(in srgb, currentColor 9%, transparent) !important;
+}
+
 /* Code and tables sit on the page color inside the grey bubble. */
 [data-slot='aui_assistant-message-content'] .aui-md.prose :is([data-slot='code-card'], .aui-md-table) {
-  background-color: var(--dt-card, var(--ui-bg-editor));
+  --expandable-fade-from: var(--dt-card, var(--ui-bg-editor));
+  background-color: var(--dt-card, var(--ui-bg-editor)) !important;
 }
 
 /* ── Tails ──
@@ -200,8 +237,13 @@ function bubbleCSS({ meLight, meDark, meFgLight, meFgDark }) {
   background: var(--bubbles-them);
   clip-path: path('M24 0 H6 C6 9 4.5 14.5 0 18 C5 18.6 12 18 24 18 Z');
 }
-/* No tail while editing a sent message, or in HUD mode. */
+:root:not([data-shell='portal']) [data-room-message='user']::after {
+  bottom: 0.625rem;
+}
+/* No tail while editing a sent message, on touch rows (where action buttons
+   sit below the bubble inside the same parent), or in HUD mode. */
 :is(div, span):has(> .composer-human-message:has([data-slot='composer-rich-input']))::after,
+:is(div, span):has(> .composer-human-message):has([data-slot='aui_user-touch-edit'], [data-slot='aui_user-touch-expand'], [data-slot='aui_user-touch-pin'])::after,
 [data-hud-shell] :is(div, span):has(> .composer-human-message)::after,
 [data-hud-shell] [data-slot='aui_assistant-message-content'] .aui-md.prose::after {
   content: none;

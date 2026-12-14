@@ -77,8 +77,8 @@ This is not where the app itself is installed (for example `/Applications` on ma
 ```powershell
 $dir = "$env:LOCALAPPDATA\hermes\desktop-plugins\hermes-bubbles"
 New-Item -ItemType Directory -Force $dir | Out-Null
-Invoke-WebRequest https://raw.githubusercontent.com/hutchins79/hermes-bubbles/v1.2.0/desktop/plugin.js -OutFile "$dir\plugin.js"
-Select-String -Path "$dir\plugin.js" -Pattern "const VERSION"   # should print 1.2.0
+Invoke-WebRequest https://raw.githubusercontent.com/hutchins79/hermes-bubbles/v1.2.1/desktop/plugin.js -OutFile "$dir\plugin.js"
+Select-String -Path "$dir\plugin.js" -Pattern "const VERSION"   # should print 1.2.1
 ```
 
 Run all four lines in the same PowerShell window; `$dir` doesn't carry over to a new one.
@@ -90,8 +90,8 @@ This is the default Windows location (`C:\Users\<you>\AppData\Local\hermes`). If
 ```bash
 dir="${HERMES_HOME:-$HOME/.hermes}/desktop-plugins/hermes-bubbles"
 mkdir -p "$dir"
-curl -fsSL https://raw.githubusercontent.com/hutchins79/hermes-bubbles/v1.2.0/desktop/plugin.js -o "$dir/plugin.js"
-grep "const VERSION" "$dir/plugin.js"   # should print 1.2.0
+curl -fsSL https://raw.githubusercontent.com/hutchins79/hermes-bubbles/v1.2.1/desktop/plugin.js -o "$dir/plugin.js"
+grep "const VERSION" "$dir/plugin.js"   # should print 1.2.1
 ```
 
 `$HOME` (and `~`) is your user folder: `/Users/<you>` on macOS, `/home/<you>` on Linux. `.hermes` starts with a dot, so Finder hides it; press **Cmd+Shift+.** to show hidden folders. If you set `HERMES_HOME`, it overrides `~/.hermes`.
@@ -133,7 +133,7 @@ No build step. Edit `desktop/plugin.js` in place under `desktop-plugins/hermes-b
 
 ```bash
 node --check desktop/plugin.js
-hermes plugins validate .   # passes on v1.2.0
+hermes plugins validate .   # passes on v1.2.1
 ```
 
 Issues and pull requests are welcome, especially screenshots from real Hermes Desktop setups.
