@@ -1,6 +1,6 @@
 # Hermes Bubbles
 
-Messages-style chat bubbles for [Hermes Desktop](https://hermes-agent.nousresearch.com/), in light and dark.
+Messages-style chat bubbles for [Hermes Desktop](https://hermes-agent.nousresearch.com/) and the browser-hosted **Hermes Webapp** (`hermes webapp`), in light and dark.
 
 Your messages sit on the right in a colored bubble that hugs the text, with a tail like in Messages. Hermes' replies sit on the left in grey bubbles, also with a tail; replies with code or tables get a wider bubble without one. Tool activity, approvals and status rows stay outside the bubbles, so long agent turns still read cleanly.
 
@@ -60,7 +60,11 @@ Each theme has a light and a dark palette and follows Hermes' own light/dark/sys
 
 ## Install
 
-Desktop plugins load from the computer that runs Hermes Desktop, not from the gateway. If your gateway runs on another machine (a VM, a server), install on the desktop machine.
+Where you install depends on how you open Hermes:
+
+- **Hermes Desktop (native app):** Plugins load from the computer running Hermes Desktop, not from a remote gateway. If your gateway runs on another machine (a VM, a server), install on the desktop machine.
+- **Hermes Webapp (`hermes webapp`):** The browser-hosted workspace (Chromebooks, tablets, remote browsers) runs the same Desktop UI and serves `desktop-plugins/` from the **gateway host** via `/api/desktop-plugins`. Install on the gateway host, or install directly from **Capabilities → Plugins** in the Webapp.
+- **Legacy Web Dashboard (`hermes dashboard`):** Not supported. The legacy dashboard is deprecated in Hermes v1.0+ and embeds the TUI inside an xterm terminal canvas rather than HTML chat transcripts — use `hermes webapp` instead.
 
 The plugin goes in a `hermes-bubbles` folder inside Hermes' `desktop-plugins` folder:
 
@@ -98,7 +102,7 @@ grep "const VERSION" "$dir/plugin.js"   # should print 1.2.1
 
 ### With the Hermes CLI
 
-On the same machine as Hermes Desktop:
+On the machine running Hermes Desktop (or on the gateway host for `hermes webapp`):
 
 ```bash
 hermes plugins install hutchins79/hermes-bubbles --no-enable
