@@ -4,6 +4,14 @@ Messages-style chat bubbles for [Hermes Desktop](https://hermes-agent.nousresear
 
 Your messages sit on the right in a colored bubble that hugs the text, with a tail like in Messages. Hermes' replies sit on the left in grey bubbles, also with a tail; replies with code or tables get a wider bubble without one. Tool activity, approvals and status rows stay outside the bubbles, so long agent turns still read cleanly.
 
+### Quick install — paste into your Hermes chat
+
+Want your Hermes agent to install it for you? Paste this into chat:
+
+```text
+Install Hermes Bubbles (https://github.com/hutchins79/hermes-bubbles) from its latest release tag into desktop-plugins/hermes-bubbles/plugin.js (on my local machine if I'm using native Hermes Desktop, or on the gateway host if I'm using hermes webapp), verify the installed version, and let me know when to run "Reload desktop plugins" and pick a Bubbles theme.
+```
+
 | Bubbles Blue, light | Bubbles Blue, dark |
 | --- | --- |
 | ![Bubbles Blue light](images/bubbles-light.png) | ![Bubbles Blue dark](images/bubbles-dark.png) |
